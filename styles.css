@@ -449,3 +449,43 @@ table.results td:first-child{white-space:nowrap;font-variant-numeric:tabular-num
 .traffic-grid .ed-card{align-content:start}
 .hbars li{grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) 84px}
 .hbars b{text-align:right}
+
+/* Confirmed region events that aren't next up: small themed cards in the grid */
+.sre-mini{--sre-bg:var(--band);--sre-ink:var(--band-ink);--sre-accent:var(--copper);--sre-hl:var(--gold);background:var(--sre-bg);color:var(--sre-ink);border-radius:12px;padding:14px;display:grid;gap:10px;align-content:start;position:relative;overflow:hidden}
+.sre-mini::after{content:"";position:absolute;inset:auto 0 0;height:3px;background:repeating-linear-gradient(90deg,var(--sre-accent) 0 20px,var(--sre-hl) 20px 40px)}
+@media (min-width:641px){.sre-mini{grid-column:span 2;grid-template-columns:96px minmax(0,1fr);align-items:start}}
+.sre-mini-logo{display:block;border-radius:8px;overflow:hidden}
+.sre-mini-logo img{display:block;width:100%;max-width:120px;height:auto;border-radius:8px}
+.sre-mini-body{display:grid;gap:3px;min-width:0}
+.sre-mini .sre-num{font-size:10.5px;color:var(--sre-hl)}
+.sre-mini h3{font-size:19px;font-weight:900;text-transform:uppercase;line-height:1.05;margin:0}
+.sre-mini-date{font-size:14px}
+.sre-mini-where{font-size:12.5px;color:color-mix(in srgb,var(--sre-ink) 72%,transparent)}
+.sre-mini-links{display:flex;gap:12px;flex-wrap:wrap;margin-top:4px;font-size:13px;font-weight:700}
+.sre-mini-links a{color:var(--sre-hl);text-decoration:none}
+.sre-mini-links a:hover{text-decoration:underline}
+.sre-mini.is-done{opacity:.85}
+.sre-count-sm{gap:6px;margin:4px 0 0}
+.sre-count-sm > div{min-width:44px;padding:4px 6px;border-radius:8px}
+.sre-count-sm b{font-size:22px}
+.sre-count-sm span{font-size:8.5px;letter-spacing:.08em}
+.sre-count-sm .cd-live{font-size:13px}
+
+/* Confirmed State Championships card */
+.sre-champ.is-set{grid-template-columns:minmax(0,320px) minmax(0,1fr);align-items:start}
+@media (max-width:820px){.sre-champ.is-set{grid-template-columns:1fr}}
+.sre-champ-flyer{padding:0;border:0;background:none;cursor:zoom-in;border-radius:10px;transition:transform .15s ease}
+.sre-champ-flyer:hover{transform:scale(1.015)}
+.sre-champ-flyer:focus-visible{outline:2px solid var(--sre-hl);outline-offset:3px}
+@media (max-width:820px){.sre-champ-flyer{max-width:360px;justify-self:center}}
+.sre-champ.is-set .sre-when{display:grid;gap:2px}
+.sre-champ.is-set .sre-when b{font-size:20px;color:var(--sre-ink)}
+.sre-champ.is-set .sre-when span{font-size:15px;color:color-mix(in srgb,var(--sre-ink) 75%,transparent)}
+.sre-champ .btn-primary{background:var(--sre-accent);color:#0B0B0B}
+.sre-champ .btn-ghost{color:var(--sre-ink);border-color:color-mix(in srgb,var(--sre-ink) 35%,transparent)}
+.sre-champ .sre-thanks{margin-top:8px;background:color-mix(in srgb,var(--sre-ink) 6%,transparent);border:1px solid color-mix(in srgb,var(--sre-hl) 25%,transparent)}
+.sre-champ .sre-thanks dt{color:color-mix(in srgb,var(--sre-ink) 70%,transparent)}
+.sre-champ .sre-thanks dd{font-size:15px}
+.sre-count-sm{flex-wrap:nowrap}
+.sre-count-sm > div{min-width:0;flex:1 1 0;padding:4px 2px}
+.sre-soon b{white-space:normal;font-size:20px;line-height:1.05}

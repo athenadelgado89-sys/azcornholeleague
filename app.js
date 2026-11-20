@@ -434,23 +434,71 @@
       </article>`;
     };
     const hexv = v => /^#[0-9a-f]{6}$/i.test(v || "") ? v : null;
+    const themeVars = e => [["--sre-bg", e.theme_bg], ["--sre-ink", e.theme_text], ["--sre-accent", e.theme_accent], ["--sre-hl", e.theme_highlight]].filter(([, v]) => hexv(v)).map(([k, v]) => `${k}:${v}`).join(";");
+    const countdown = (e, cls = "") => e.starts_at && new Date(e.starts_at) > new Date() ? `<div class="sre-count${cls}" data-countdown="${esc(e.starts_at)}" role="timer" aria-label="Countdown to ${esc(e.title || "the event")}">
+            ${[["d", "Days"], ["h", "Hours"], ["m", "Minutes"], ["s", "Seconds"]].map(([u, l]) => `<div><b data-u="${u}">–</b><span>${l}</span></div>`).join("")}
+          </div>` : "";
+    // An event counts as finished 3 days after it starts (region events run Friday to Sunday)
+    const done = e => e.starts_at && Date.now() > new Date(e.starts_at).getTime() + 3 * 864e5;
+    // Small card for confirmed events that aren't the next one up
+    const mini = e => {
+      const where = [e.venue, e.city ? e.city + ", AZ" : ""].filter(Boolean).join(" · ");
+      const vars = themeVars(e), fin = done(e);
+      const logo = e.logo_path ? `<img src="${esc(imgSrc(e.logo_path))}" alt="${esc(e.title || "")}" loading="lazy">` : "";
+      return `<article class="sre-mini${fin ? " is-done" : ""}"${vars ? ` style="${vars}"` : ""}>
+        ${logo ? (safeHref(e.details_url) ? `<a class="sre-mini-logo" href="${esc(e.details_url)}" target="_blank" rel="noopener" aria-label="${esc(e.title)} event details">${logo}</a>` : `<div class="sre-mini-logo">${logo}</div>`) : ""}
+        <div class="sre-mini-body">
+          <span class="sre-num">State Region Event ${e.slot}${fin ? " · Complete" : ""}</span>
+          <h3>${esc(e.title || "To be announced")}</h3>
+          ${e.dates_text ? `<b class="sre-mini-date">${esc(e.dates_text)}</b>` : ""}
+          ${where ? `<span class="sre-mini-where">${esc(where)}</span>` : ""}
+          ${fin ? "" : countdown(e, " sre-count-sm")}
+          ${(safeHref(e.register_url) && !fin) || safeHref(e.details_url) ? `<div class="sre-mini-links">
+            ${safeHref(e.register_url) && !fin ? `<a href="${esc(e.register_url)}" target="_blank" rel="noopener">Register ↗</a>` : ""}
+            ${safeHref(e.details_url) ? `<a href="${esc(e.details_url)}" target="_blank" rel="noopener">Details ↗</a>` : ""}
+          </div>` : ""}
+        </div>
+      </article>`;
+    };
+    const soonCard = e => `<article class="sre-soon"><span class="sre-num">State Region Event ${e.slot}</span><b>${esc(e.dates_text || "Date TBA")}</b><span class="sre-soon-tag">Coming soon</span><button class="linkbtn" type="button" data-host="${e.slot}">Request to host →</button></article>`;
     const champCard = e => {
-      if (e.status === "set") return feature(e);
-      const vars = [["--sre-bg", e.theme_bg], ["--sre-ink", e.theme_text], ["--sre-accent", e.theme_accent], ["--sre-hl", e.theme_highlight]].filter(([, v]) => hexv(v)).map(([k, v]) => `${k}:${v}`).join(";");
-      const img = e.logo_path ? `<img src="${esc(imgSrc(e.logo_path))}" alt="${esc(e.title || "Arizona State Cornhole Championships")}">` : "";
-      return `<article class="sre-champ"${vars ? ` style="${vars}"` : ""}>
+      const vars = themeVars(e);
+      const t = e.title || "Arizona State Cornhole Championships";
+      const img = e.logo_path ? `<img src="${esc(imgSrc(e.logo_path))}" alt="${esc(t)}">` : "";
+      if (e.status !== "set") return `<article class="sre-champ"${vars ? ` style="${vars}"` : ""}>
         ${img ? (safeHref(e.details_url) ? `<a class="sre-champ-logo" href="${esc(e.details_url)}" target="_blank" rel="noopener">${img}</a>` : `<div class="sre-champ-logo">${img}</div>`) : ""}
         <div class="sre-champ-body">
           <span class="sre-num">Season finale</span>
-          <h3>${esc(e.title || "Arizona State Cornhole Championships")}</h3>
+          <h3>${esc(t)}</h3>
           <p><b>Coming soon</b>${e.dates_text ? ` · ${esc(e.dates_text)}` : ""}</p>
           ${e.blurb ? `<p class="sre-blurb">${esc(e.blurb)}</p>` : ""}
         </div>
       </article>`;
+      // Confirmed: flyer (tap to enlarge), details, countdown and partners
+      const sp = sponsors.filter(x => x.slot === e.slot);
+      const where = [e.venue, e.city ? e.city + ", AZ" : ""].filter(Boolean).join(" · ");
+      return `<article class="sre-champ is-set"${vars ? ` style="${vars}"` : ""}>
+        ${img ? `<button type="button" class="sre-champ-logo sre-champ-flyer" data-flyer="${esc(e.logo_path)}" data-cap="${esc(t)}" aria-label="Enlarge the ${esc(t)} flyer">${img}</button>` : ""}
+        <div class="sre-champ-body">
+          <span class="sre-num">Season finale · Confirmed</span>
+          <h3>${esc(t)}</h3>
+          ${(e.dates_text || where) ? `<p class="sre-when">${e.dates_text ? `<b>${esc(e.dates_text)}</b>` : ""}${where ? `<span>${esc(where)}</span>` : ""}</p>` : ""}
+          ${countdown(e)}
+          ${e.blurb ? `<p class="sre-blurb">${esc(e.blurb)}</p>` : ""}
+          ${safeHref(e.register_url) || safeHref(e.details_url) ? `<div class="sre-actions">
+            ${safeHref(e.register_url) ? `<a class="btn btn-primary" href="${esc(e.register_url)}" target="_blank" rel="noopener">Register ↗</a>` : ""}
+            ${safeHref(e.details_url) ? `<a class="btn btn-ghost" href="${esc(e.details_url)}" target="_blank" rel="noopener">Event details ↗</a>` : ""}
+          </div>` : ""}
+          ${sp.length ? `<div class="sre-thanks"><span class="eyebrow">Thank you to our partners</span><dl>${sponsorGroups(sp)}</dl></div>` : ""}
+        </div>
+      </article>`;
     };
+    // The next confirmed region event gets the big card; once it's over, the next one moves up
+    const big = set.find(e => !done(e));
+    const small = regions.filter(e => e !== big);
     box.innerHTML = `<h2 id="sre-title" class="sr-only">Season 1 State Region Events</h2>
-      ${set.map(feature).join("")}
-      ${soon.length ? `<div class="sre-grid">${soon.map(e => `<article class="sre-soon"><span class="sre-num">State Region Event ${e.slot}</span><b>${esc(e.dates_text || "Date TBA")}</b><span class="sre-soon-tag">Coming soon</span><button class="linkbtn" type="button" data-host="${e.slot}">Request to host →</button></article>`).join("")}</div>` : ""}
+      ${big ? feature(big) : ""}
+      ${small.length ? `<div class="sre-grid">${small.map(e => e.status === "set" ? mini(e) : soonCard(e)).join("")}</div>` : ""}
       ${champs.map(champCard).join("")}`;
     startCountdowns();
   }
@@ -507,7 +555,7 @@
     else if (t.dataset.editClub) openClubForm(t.dataset.editClub);
     else if (t.dataset.editVendor) openVendorForm(t.dataset.editVendor);
     else if (t.dataset.clubEvents) { S.clubFilter = t.dataset.clubEvents; S.when = "upcoming"; syncSeg(); location.hash = "events"; renderEvents(); renderClubOptions(); }
-    else if (t.dataset.flyer) { $("#lb-img").src = fileUrl(t.dataset.flyer); $("#lb-img").alt = "Flyer for " + t.dataset.cap; $("#lb-cap").textContent = t.dataset.cap; openDlg("lightbox"); }
+    else if (t.dataset.flyer) { $("#lb-img").src = imgSrc(t.dataset.flyer); $("#lb-img").alt = "Flyer for " + t.dataset.cap; $("#lb-cap").textContent = t.dataset.cap; openDlg("lightbox"); }
     else if (t.dataset.when) { S.when = t.dataset.when; syncSeg(); renderEvents(); }
   });
   function syncSeg() { document.querySelectorAll("[data-when]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.when === S.when))); }
