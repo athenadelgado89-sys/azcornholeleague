@@ -44,7 +44,7 @@
         if (error) throw error;
         msg.textContent = `If ${email} has an account, a reset link is on its way.`; msg.hidden = false;
       }
-    } catch (x) { err.textContent = x.message || "Something went wrong. Try again."; }
+    } catch (x) { err.textContent = /rate limit|too many/i.test(x.message || "") ? "Lots of people are signing up right now. Wait a few minutes and try again, or message us at arizonacornholeleague@gmail.com and we'll help." : (x.message || "Something went wrong. Try again."); }
     finally { btn.disabled = false; }
   });
   sb.auth.onAuthStateChange(evt => { if (evt === "PASSWORD_RECOVERY") show("newpass"); });
