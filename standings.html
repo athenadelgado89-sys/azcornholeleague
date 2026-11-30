@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AZ Standings · AZCL</title>
+<meta name="description" content="2027 AZCL standings: Singles, Doubles, Senior, Women, Junior and Local. Rankings begin at the Wild West Shoot Out, January 15–17, 2027.">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: league scoreboard before opening day, confident and inviting
+   IDEA: the season leaderboard, empty and waiting for its first names
+   PICTURE: night banner with copper rays, then a scoreboard strip and an empty board
+   COLOUR and TYPE: AZCL night, copper, gold, red, blue, cream; Bowlby One + Oswald + Source Sans 3
+   LAYOUT: banner, stat strip, tabs and division chips, board | sidebar */
+:root{color-scheme:light dark;
+--night:#070D1F;--gold:#F8BE36;--red:#AA1420;--copper:#E17131;--blue:#0E3D7A;--cream:#FFF4E6;
+--bg:light-dark(#FFF4E6,#070D1F);--card:light-dark(#ffffff,#111a33);--ink:light-dark(#070D1F,#FFF4E6);
+--muted:light-dark(#5b4e44,#c3b9aa);--line:light-dark(#d9c3a0,#26304d);--soft:light-dark(#f3e3c6,#18213d);--zebra:light-dark(#fff9f1,#0d1529)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2{margin:0;font-weight:400;line-height:1.05;text-wrap:balance}
+a:focus-visible,button:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.top{background:var(--night);color:var(--cream);position:relative;overflow:hidden;border-bottom:6px solid var(--copper)}
+.top svg{position:absolute;right:-60px;top:-40px;width:520px;height:340px}
+.back{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font:600 15px Oswald,sans-serif;text-decoration:none;margin-bottom:8px}
+.brand{position:relative;display:flex;gap:20px;align-items:center}
+.brand img{width:clamp(84px,12vw,124px);height:auto;flex:none}
+.brand p{margin:8px 0 0;color:var(--gold);font:500 17px Oswald,sans-serif}
+h1{font-family:"Bowlby One",Impact,sans-serif;font-size:clamp(34px,6vw,60px);text-transform:uppercase}
+.lede{position:relative;max-width:640px;margin:18px 0 0;color:#d6cab8;font-size:17px}
+.lbl{font:500 14px Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--muted);margin:0}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px}
+.stat{background:var(--soft);border-radius:10px;padding:16px 18px}
+.stat b{display:block;font:400 32px/1.05 "Bowlby One",sans-serif;margin-top:6px}
+.stat span{display:block;font-size:14px;color:var(--muted);margin-top:6px}
+.stat.dark{background:var(--night);color:var(--cream)}.stat.dark .lbl{color:var(--gold)}.stat.dark span{color:#c9bca8}
+.stat.gold{background:var(--gold);color:var(--night)}.stat.gold .lbl,.stat.gold span{color:var(--night)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin-top:36px}
+.tabs button{min-height:44px;padding:0 18px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:600 15px Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--night);border-color:var(--night);color:var(--gold)}
+.tabs button.local[aria-selected=true]{background:var(--blue);border-color:var(--blue);color:var(--cream)}
+.chips{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:16px}
+.chips button{min-height:44px;padding:0 14px;border-radius:6px;border:2px solid var(--line);background:transparent;color:var(--ink);font:500 14px Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;cursor:pointer}
+.chips button[aria-pressed=true]{background:var(--copper);border-color:var(--copper);color:var(--night)}
+.grid{display:flex;flex-wrap:wrap;gap:24px;margin-top:20px;align-items:flex-start}
+.board{flex:999 1 620px;border:1px solid var(--line);border-radius:10px;background:var(--card);overflow:hidden}
+.scroll{overflow-x:auto}
+table{width:100%;min-width:600px;border-collapse:collapse}
+th{background:var(--soft);font:500 14px Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;text-align:left;padding:12px 14px}
+th.n{text-align:right}
+td{padding:14px;border-top:1px solid var(--line);color:var(--muted)}
+tbody tr:nth-child(even) td{background:var(--zebra)}
+.ghost{display:block;height:12px;border-radius:6px;background:var(--line);opacity:.6}
+.empty{padding:28px 24px 30px;border-top:1px solid var(--line);text-align:center}
+.empty h2{font:600 24px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.03em;color:light-dark(var(--red),#ff8a6a)}
+.empty p{max-width:520px;margin:10px auto 0}
+.btns{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:18px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border-radius:8px;text-decoration:none;font:600 15px Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.btn.gold{background:var(--gold);color:var(--night)}.btn.line{border:2px solid var(--line);color:var(--ink)}.btn.blue{background:var(--blue);color:var(--cream)}
+aside{flex:1 1 300px;display:flex;flex-direction:column;gap:16px}
+.card{border-radius:10px;padding:20px}
+.card h3{margin:0;font:600 22px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.card p{margin:10px 0 0;font-size:15px}
+.card.dark{background:var(--night);color:var(--cream)}.card.dark p{color:#d6cab8}
+.card.soft{background:var(--soft)}.card.soft h3{color:light-dark(var(--red),#ff8a6a)}
+.card ul{margin:12px 0 0;padding-left:20px;display:grid;gap:8px;font-size:15px}
+.local{border:2px solid var(--blue);border-radius:10px;overflow:hidden;background:var(--card)}
+.local .hd{background:var(--blue);color:var(--cream);padding:14px 20px;display:flex;flex-wrap:wrap;gap:6px 12px;align-items:center;justify-content:space-between}
+.local .hd h3{margin:0;font:600 22px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.04em}
+.tag{background:var(--gold);color:var(--night);font:600 13px Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;padding:3px 8px;border-radius:4px}
+.local .bd{padding:16px 20px 20px;font-size:15px}
+.meter{height:10px;border-radius:5px;background:var(--soft);margin-top:6px;overflow:hidden}.meter i{display:block;height:100%;width:0;background:var(--copper)}
+.fine{font-size:13px;color:var(--muted);margin:20px 0 0}
+@media(max-width:600px){.top svg{opacity:.45}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <svg viewBox="0 0 520 340" aria-hidden="true"><g id="r"></g></svg>
+  <div class="wrap" style="position:relative"><a href="/" class="back">← azcornholeleague.com</a></div>
+  <div class="wrap brand">
+    <img src="assets/logo.png" alt="Arizona Cornhole League logo">
+    <div><h1>AZ standings</h1><p>2027 season · rankings begin at the Wild West Shoot Out</p></div>
+  </div>
+  <p class="wrap lede">Your best 2 Singles and best 2 Doubles Copper Series finishes count, plus the AZ State Championships. Standings update automatically from the AZCL Copper Series tour in Scoreholio.</p>
+</header>
+
+<main class="band"><div class="wrap">
+  <section class="stats" aria-label="Season at a glance">
+    <div class="stat"><p class="lbl">Season progress</p><b>0 of 6</b><span>Copper Series events played</span></div>
+    <div class="stat"><p class="lbl">Players ranked</p><b>0</b><span>across Copper 1–4</span></div>
+    <div class="stat dark"><p class="lbl">Biggest climber</p><b>Future YOU</b><span>Your name could be here after event 1</span></div>
+    <div class="stat gold"><p class="lbl">Next points event</p><b>Jan 15–17</b><span>Wild West Shoot Out · Dink &amp; Dine Pickle Park, Mesa</span></div>
+  </section>
+
+  <div class="tabs" role="tablist" aria-label="Standings" id="tabs">
+    <button role="tab" data-t="singles" aria-selected="true">Singles</button>
+    <button role="tab" data-t="doubles" aria-selected="false">Doubles</button>
+    <button role="tab" data-t="senior" aria-selected="false">Senior (50+)</button>
+    <button role="tab" data-t="women" aria-selected="false">Women</button>
+    <button role="tab" data-t="junior" aria-selected="false">Junior (U-18)</button>
+    <button role="tab" data-t="local" class="local" aria-selected="false">Local</button>
+  </div>
+  <div class="chips" id="chips">
+    <span class="lbl" style="margin-right:4px">Division</span>
+    <button data-d="all" aria-pressed="true">All</button>
+    <button data-d="1" aria-pressed="false">Copper 1</button>
+    <button data-d="2" aria-pressed="false">Copper 2</button>
+    <button data-d="3" aria-pressed="false">Copper 3</button>
+    <button data-d="4" aria-pressed="false">Copper 4</button>
+  </div>
+
+  <div class="grid">
+    <section class="board" aria-live="polite">
+      <div class="scroll"><table>
+        <thead><tr><th>Rank</th><th>Move</th><th id="who">Player</th><th>Division</th><th class="n">Events</th><th id="best">Best 2</th><th class="n">Points</th></tr></thead>
+        <tbody>
+          <tr><td>1</td><td><i class="ghost" style="width:30px"></i></td><td><i class="ghost" style="width:150px"></i></td><td><i class="ghost" style="width:70px"></i></td><td><i class="ghost" style="width:20px;margin-left:auto"></i></td><td><i class="ghost" style="width:80px"></i></td><td><i class="ghost" style="width:40px;margin-left:auto"></i></td></tr>
+          <tr><td>2</td><td><i class="ghost" style="width:30px"></i></td><td><i class="ghost" style="width:120px"></i></td><td><i class="ghost" style="width:70px"></i></td><td><i class="ghost" style="width:20px;margin-left:auto"></i></td><td><i class="ghost" style="width:80px"></i></td><td><i class="ghost" style="width:40px;margin-left:auto"></i></td></tr>
+          <tr><td>3</td><td><i class="ghost" style="width:30px"></i></td><td><i class="ghost" style="width:140px"></i></td><td><i class="ghost" style="width:70px"></i></td><td><i class="ghost" style="width:20px;margin-left:auto"></i></td><td><i class="ghost" style="width:80px"></i></td><td><i class="ghost" style="width:40px;margin-left:auto"></i></td></tr>
+        </tbody>
+      </table></div>
+      <div class="empty">
+        <h2 id="et">Standings coming soon</h2>
+        <p id="ed"></p>
+        <div class="btns" id="eb"></div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card dark">
+        <h3>On the move</h3>
+        <p>Biggest climbers show up here after each Copper Series event. Your first move starts at the Wild West Shoot Out.</p>
+      </div>
+      <div class="local">
+        <div class="hd"><h3>Local standings</h3><span class="tag">Bragging rights</span></div>
+        <div class="bd">
+          <p style="margin:0;color:var(--muted)">Weekly club events. Local points don't count toward the AZ standings, but every event moves you closer to the Frequent Player Invitational.</p>
+          <p style="margin:16px 0 0;font:600 16px Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:light-dark(var(--blue),#8fb6ef)">Road to the FPI</p>
+          <p style="margin:4px 0 0">Play 50 Local events this season to qualify for the FPI: a $1,000 prize pool with no entry fee. Fundraisers don't count.</p>
+          <div style="display:flex;justify-content:space-between;font-size:14px;margin-top:12px"><span>Your events</span><b>0 / 50</b></div>
+          <div class="meter" role="img" aria-label="0 of 50 Local events"><i></i></div>
+        </div>
+      </div>
+      <div class="card soft">
+        <h3>How it counts</h3>
+        <ul>
+          <li>Only your best 2 Singles and best 2 Doubles Copper Series finishes count.</li>
+          <li>AZ State Championships points are added on top.</li>
+          <li>Top 32 at season's end are inducted into the Copper Club.</li>
+        </ul>
+        <div class="btns" style="justify-content:flex-start"><a class="btn gold" href="division.html">Find your division</a></div>
+      </div>
+    </aside>
+  </div>
+  <p class="fine">Rankings appear after the first Copper Series event. Local standings appear as clubs post weekly results.</p>
+</div></main>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+let r="";for(let i=0;i<9;i++){const a=(-160+i*17)*Math.PI/180,b=a+7*Math.PI/180,cx=470,cy=330,R=620;
+r+=`<path d="M${cx} ${cy}L${cx+R*Math.cos(a)} ${cy+R*Math.sin(a)}L${cx+R*Math.cos(b)} ${cy+R*Math.sin(b)}Z" fill="${["#AA1420","#F8BE36","#E17131"][i%3]}"/>`}
+$("r").innerHTML=r;
+const REG="https://app.scoreholio.com/v2/cornhole/player/findtournament?location=disabled&lat=&lng=&customType=Organizer&customId=GkSY6KWPK1WOTzZbW3j2IR5Ioxe2&cache=1794426766";
+const NAMES={singles:"Singles",doubles:"Doubles",senior:"Senior (50+)",women:"Women",junior:"Junior (U-18)",local:"Local"};
+let tab="singles",div="all";
+function render(){
+  for(const b of $("tabs").children)b.setAttribute("aria-selected",b.dataset.t===tab);
+  for(const b of $("chips").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.d===div);
+  const d=div==="all"?"":` in ${$("chips").querySelector(`[data-d="${div}"]`).textContent}`;
+  $("who").textContent=tab==="doubles"?"Team":"Player";
+  $("best").textContent=tab==="local"?"Local pts":"Best 2";
+  const eb=$("eb");eb.textContent="";
+  const add=(t,h,c,ext)=>{const a=document.createElement("a");a.className="btn "+c;a.href=h;a.textContent=t;if(ext){a.target="_blank";a.rel="noopener"}eb.appendChild(a)};
+  if(tab==="local"){
+    $("et").textContent="Local standings coming soon";
+    $("ed").textContent=`No Local results yet${d}. Weekly club events will show here as clubs post results, along with everyone's progress toward the 50 events for the Frequent Player Invitational.`;
+    add("Find a club event","/#events","blue");
+  }else{
+    $("et").textContent=`${NAMES[tab]} standings coming soon`;
+    $("ed").textContent=`No players ranked yet${d}. Rankings start after the Wild West Shoot Out, January 15–17, 2027, the first of 6 Copper Series events. Play it and your name goes on the board.`;
+    add("Register on Scoreholio ↗",REG,"gold",true);add("Find your division","division.html","line");
+  }
+}
+$("tabs").addEventListener("click",e=>{const b=e.target.closest("button");if(b){tab=b.dataset.t;render()}});
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(b){div=b.dataset.d;render()}});
+render();
+}
+</script>
+</body>
+</html>
