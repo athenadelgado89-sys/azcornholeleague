@@ -80,7 +80,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 
 .soon{margin-top:36px}
 .soon h3{font-size:22px;font-weight:800;text-transform:uppercase;margin-bottom:12px}
-.soon-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.soon-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
 @media (max-width:720px){.soon-row{grid-template-columns:1fr}}
 .soon-item{border:1px dashed var(--line);border-radius:var(--r);padding:14px 16px;color:var(--muted)}
 .soon-item b{display:block;color:var(--ink)}

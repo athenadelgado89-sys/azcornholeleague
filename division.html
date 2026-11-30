@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Find your Copper division · AZCL</title>
+<meta name="description" content="Slide in your Scoreholio PPR, SPR and rounds played to see which AZCL Copper division you belong in.">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: encouraging league director, warm and clear, AZCL brand
+   IDEA: a placement scale from 0 to 1,000 with the four Copper bands, your marker riding it
+   PICTURE: big division result beside sliders, the banded scale underneath
+   COLOUR and TYPE: AZCL night, copper, gold, red, cream; Bowlby One + Oswald + Source Sans 3
+   LAYOUT: brand band, sliders | result card, scale, then note + recommendations */
+:root{color-scheme:light dark;
+--night:#070D1F;--gold:#F8BE36;--red:#AA1420;--copper:#E17131;--blue:#0E3D7A;--cream:#FFF4E6;
+--bg:light-dark(#FFF4E6,#070D1F);--card:light-dark(#ffffff,#111a33);--ink:light-dark(#070D1F,#FFF4E6);
+--muted:light-dark(#5b5a66,#b9b3a8);--line:light-dark(#ead8bf,#26304d);--soft:light-dark(#fff9f1,#0d1529)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0;font-weight:400;line-height:1.05;text-wrap:balance}
+h1{font-family:"Bowlby One",Impact,sans-serif;font-size:clamp(30px,5vw,48px)}
+h2{font-family:Oswald,sans-serif;font-weight:600;font-size:24px;color:light-dark(var(--red),#ff8a6a);margin-bottom:12px}
+.top{background:var(--night);color:var(--cream);position:relative;overflow:hidden;border-bottom:6px solid var(--copper)}
+.top svg{position:absolute;right:-60px;top:-40px;width:520px;height:340px}
+.brand{position:relative;display:flex;gap:20px;align-items:center}
+.brand img{width:clamp(84px,12vw,124px);height:auto;flex:none}
+.brand p{margin:8px 0 0;color:var(--gold);font-family:Oswald,sans-serif;font-weight:500;font-size:17px}
+.calc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:stretch}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+.sl{margin-bottom:22px}
+.sl .row{display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+.sl label{font-family:Oswald,sans-serif;font-weight:600;font-size:16px}
+.sl output{font-family:"Bowlby One",sans-serif;font-size:26px;color:light-dark(var(--copper),var(--gold));font-variant-numeric:tabular-nums}
+.hint{font-size:14px;color:var(--muted);margin:4px 0 0}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:44px;background:transparent;margin:4px 0 0;cursor:pointer}
+input[type=range]::-webkit-slider-runnable-track{height:10px;border-radius:99px;background:linear-gradient(90deg,var(--copper) var(--p),var(--line) var(--p))}
+input[type=range]::-moz-range-track{height:10px;border-radius:99px;background:var(--line)}
+input[type=range]::-moz-range-progress{height:10px;border-radius:99px;background:var(--copper)}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-9px;border-radius:50%;background:var(--night);border:4px solid var(--gold);box-shadow:0 2px 6px #0005}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--night);border:4px solid var(--gold)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--copper);outline-offset:3px}
+.pro{display:flex;gap:12px;align-items:center;min-height:48px;padding:10px 14px;border:2px solid var(--line);border-radius:10px;background:var(--soft);cursor:pointer;font-weight:600}
+.pro input{width:22px;height:22px;accent-color:var(--copper);flex:none}
+.result{background:var(--night);color:var(--cream);border-radius:16px;padding:26px;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.result svg.rays{position:absolute;right:-90px;bottom:-110px;width:360px;height:300px;opacity:.3}
+.k{font-family:Oswald,sans-serif;font-weight:500;color:var(--gold);font-size:17px;position:relative}
+.div{font-family:"Bowlby One",Impact,sans-serif;font-size:clamp(44px,6.4vw,80px);line-height:1;margin:10px 0 6px;color:#fff;white-space:nowrap;position:relative}
+.score{font-family:Oswald,sans-serif;font-size:21px;position:relative}
+.score b{color:var(--gold);font-weight:700}
+.flag{position:relative;margin-top:14px;display:flex;flex-wrap:wrap;gap:8px}
+.flag span{border-radius:99px;padding:5px 12px;font-size:14px;font-weight:600;background:#1c2644;border:1px solid #33405f}
+.flag span.w{background:var(--gold);color:var(--night);border-color:var(--gold)}
+.cheer{position:relative;margin:auto 0 0;padding-top:18px;font-size:17px;color:#f1e9dc}
+.scale{margin-top:28px}
+.bar{position:relative;height:64px;border-radius:12px;overflow:visible;display:flex}
+.seg{height:100%;display:flex;align-items:center;justify-content:center;color:#fff;font:600 15px Oswald,sans-serif;text-align:center;line-height:1.1;padding:0 4px;transition:filter .2s}
+.seg:first-child{border-radius:12px 0 0 12px}.seg:last-child{border-radius:0 12px 12px 0}
+.seg.dim{filter:saturate(.35) brightness(.85);opacity:.7}
+.mk{position:absolute;top:-12px;bottom:-12px;width:4px;margin-left:-2px;background:var(--ink);border-radius:2px}
+.mk::after{content:attr(data-v);position:absolute;top:-30px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);font:700 14px Oswald,sans-serif;padding:2px 8px;border-radius:6px;white-space:nowrap}
+.ticks{position:relative;height:22px;margin-top:16px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.math{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:8px}
+.math div{background:var(--soft);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.math small{display:block;color:var(--muted);font-size:13px}
+.math b{font:700 24px Oswald,sans-serif;font-variant-numeric:tabular-nums}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:28px}
+ul.recs{margin:0;padding:0;list-style:none;display:grid;gap:12px}
+ul.recs li{padding:12px 14px 12px 16px;border-left:4px solid var(--copper);background:var(--soft);border-radius:0 10px 10px 0}
+ul.recs li b{font-family:Oswald,sans-serif;font-weight:600;font-size:17px;display:block}
+ul.recs li.up{border-left-color:var(--gold);background:light-dark(#fff1cc,#2b230d)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{background:var(--night);color:var(--cream);font:600 15px Oswald,sans-serif;text-align:left;padding:10px 12px}
+:root[data-theme=dark] th{background:var(--blue)}
+td{padding:9px 12px;border-bottom:1px solid var(--line)}
+td.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.on td{background:light-dark(#fde3c9,#3a2414);font-weight:700}
+tr.on td:first-child{box-shadow:inset 4px 0 0 var(--copper)}
+.fine{font-size:14px;color:var(--muted);margin:14px 0 0}
+@media(max-width:860px){.calc,.two{grid-template-columns:minmax(0,1fr)}.result{order:-1}}
+@media(max-width:600px){.seg{font-size:13px}.math{grid-template-columns:1fr}.ticks span.mid{display:none}.top svg{opacity:.45}}
+@media(prefers-reduced-motion:no-preference){.mk{transition:left .15s}}
+</style>
+</head>
+<body>
+<header class="top band">
+  <svg viewBox="0 0 520 340" aria-hidden="true"><g id="r"></g></svg>
+  <div class="wrap" style="position:relative"><a href="/" class="back" style="position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font:600 15px Oswald,sans-serif;text-decoration:none;margin-bottom:8px">← azcornholeleague.com</a></div>
+    <div class="wrap brand">
+    <img src="assets/logo.png" alt="Arizona Cornhole League logo">
+    <div><h1>Find your Copper division</h1><p>2027 placement calculator · uses your last 120 days in Scoreholio</p></div>
+  </div>
+</header>
+
+<main class="band"><div class="wrap">
+  <section class="calc">
+    <form class="panel" id="f" autocomplete="off">
+      <div class="sl"><div class="row"><label for="ppr" id="pprL">PPR (points per round)</label><output id="pprO" for="ppr"></output></div>
+        <input type="range" id="ppr" min="0" max="12" step="0.05" value="7.25">
+        <p class="hint" id="pprH">Multiplied by 100. A 7.25 PPR is 725.</p></div>
+      <div class="sl"><div class="row"><label for="spr" id="sprL">SPR (Scoreholio Player Rating)</label><output id="sprO" for="spr"></output></div>
+        <input type="range" id="spr" min="1" max="100" step="1" value="70">
+        <p class="hint">SPR minus 50, times 1.5. Moves your score up or down by no more than 50.</p></div>
+      <div class="sl"><div class="row"><label for="rds">Rounds played, last 120 days</label><output id="rdsO" for="rds"></output></div>
+        <input type="range" id="rds" min="0" max="300" step="1" value="90">
+        <p class="hint">Under 20 starts in Copper 4, unless you're a returning player. Under 60 gets a director review.</p></div>
+      <label class="pro" style="margin-bottom:10px"><input type="checkbox" id="ret"> I'm a returning player with 200+ lifetime rounds in Scoreholio</label>
+      <label class="pro"><input type="checkbox" id="pro"> I'm a Pro in a cornhole organization or Regional Pro Player</label>
+    </form>
+
+    <div class="result" aria-live="polite">
+      <svg class="rays" viewBox="0 0 520 340" aria-hidden="true"><use href="#r"/></svg>
+      <div class="k">Your recommended division</div>
+      <div class="div" id="div"></div>
+      <div class="score" id="score"></div>
+      <div class="flag" id="flags"></div>
+      <p class="cheer" id="cheer"></p>
+    </div>
+  </section>
+
+  <section class="panel scale">
+    <h2>Where you sit on the scale</h2>
+    <div class="bar" id="bar"></div>
+    <div class="ticks" id="ticks"></div>
+    <div class="math" id="math"></div>
+  </section>
+
+  <section class="two">
+    <div class="panel"><h2>Recommendations</h2><ul class="recs" id="recs"></ul></div>
+    <div class="panel">
+      <h2>Division lines</h2>
+      <table><thead><tr><th>Division</th><th class="n">Placement score</th><th class="n">1st place, Copper Series</th></tr></thead><tbody id="dt"></tbody></table>
+      <p class="fine">This score is a starting point. A director checks your numbers and confirms every placement. Doubles teams play in the division of the higher-placed partner. You can play up at any event except blind draws, but never down.</p>
+    </div>
+  </section>
+</div></main>
+
+<script>
+{
+const D=[
+ {n:"Copper 1",lo:800,hi:1000,c:"#7a2f0c",win:100,cheer:"You're throwing at the top of the state. Copper 1 brackets carry the biggest points on the board, so every event is a shot at Player of the Year and a Copper Club spot."},
+ {n:"Copper 2",lo:650,hi:799,c:"#a3461b",win:80,cheer:"Solid, competitive cornhole. Copper 2 fields are deep and every finish group counts, so this is where a strong season gets built."},
+ {n:"Copper 3",lo:500,hi:649,c:"#c25a24",win:60,cheer:"Your game is coming together. Copper 3 is full of players on the rise, and a few good finishes here add up fast in the standings."},
+ {n:"Copper 4",lo:0,hi:499,c:"#E17131",win:40,cheer:"Welcome in! Copper 4 is where players get their reps, learn the circuit and build confidence. Every Copper Series event still earns you points."}];
+const $=id=>document.getElementById(id);
+const f1=x=>x.toFixed(2),sg=x=>(x>0?"+":x<0?"−":"")+Math.abs(Math.round(x*10)/10);
+let r="";for(let i=0;i<9;i++){const a=(-160+i*17)*Math.PI/180,b=a+7*Math.PI/180,cx=470,cy=330,R=620;
+r+=`<path d="M${cx} ${cy}L${cx+R*Math.cos(a)} ${cy+R*Math.sin(a)}L${cx+R*Math.cos(b)} ${cy+R*Math.sin(b)}Z" fill="${["#AA1420","#F8BE36","#E17131"][i%3]}"/>`}
+$("r").innerHTML=r;
+const order=[3,2,1,0];
+$("bar").innerHTML=order.map(i=>{const d=D[i],w=(Math.min(d.hi,999)+1-d.lo)/10;return `<div class="seg" data-i="${i}" style="width:${w}%;background:${d.c}">${d.n}</div>`}).join("")+`<div class="mk" id="mk"></div>`;
+$("ticks").innerHTML=[0,500,650,800,1000].map(v=>`<span class="${v===650?"mid":""}" style="left:${v/10}%">${v.toLocaleString()}</span>`).join("");
+const S={ppr:7.25,spr:70,rds:90,pro:false,ret:false};
+try{Object.assign(S,JSON.parse(localStorage.getItem("azcl-place")||"{}"))}catch(e){}
+
+function render(){
+  const base=S.ppr*100,adj=Math.max(-50,Math.min(50,(S.spr-50)*1.5)),raw=base+adj,score=Math.max(0,Math.min(1000,Math.round(raw)));
+  const byScore=D.findIndex(d=>score>=d.lo);
+  let idx=byScore,flags=[],why="";
+  const life=S.ret&&S.rds<20,light=S.rds<20&&!S.ret,review=S.rds<60&&!life;
+  if(S.pro){idx=0;flags.push(["w","Pro: placed in Copper 1"]);}
+  else if(light){idx=3;flags.push(["w","Fewer than 20 rounds: starts in Copper 4"]);}
+  else if(life){flags.push(["w","Returning player: placed from lifetime stats"]);}
+  const lines=[800,650,500],near=lines.find(l=>Math.abs(score-l)<=20);
+  const closeUp=!S.pro&&!light&&!life&&idx>0&&score>=D[idx-1].lo-20; /* within 20 below the next line */
+  const closeDown=!S.pro&&!light&&!life&&idx<3&&score-D[idx].lo<=20; /* just over a line */
+  if(near!==undefined&&!S.pro)flags.push(["w","Close call: director review"]);
+  if(review&&!light&&!S.pro)flags.push(["","Under 60 rounds: director review"]);
+  if(!flags.length)flags.push(["","Clear placement"]);
+  $("pprL").textContent=life?"Lifetime PPR":"PPR (points per round)";$("sprL").textContent=life?"Lifetime SPR":"SPR (Scoreholio Player Rating)";
+  $("pprH").textContent=life?"Use your lifetime PPR from Scoreholio, multiplied by 100.":"Multiplied by 100. A 7.25 PPR is 725.";
+  $("pprO").textContent=f1(S.ppr);$("sprO").textContent=S.spr;$("rdsO").textContent=S.rds;
+  for(const [id,v,lo,hi] of [["ppr",S.ppr,0,12],["spr",S.spr,1,100],["rds",S.rds,0,300]])$(id).style.setProperty("--p",((v-lo)/(hi-lo)*100)+"%");
+  $("div").textContent=D[idx].n;
+  $("score").innerHTML=`${life?"Lifetime placement":"Placement"} score <b>${score.toLocaleString()}</b>${byScore!==idx?` · score alone says ${D[byScore].n}`:""}`;
+  $("flags").innerHTML=flags.map(([c,t])=>`<span class="${c}">${t}</span>`).join("");
+  let cheer=D[idx].cheer;
+  if(closeUp)cheer=`You're right on the edge of ${D[idx-1].n}, only ${D[idx-1].lo-score} points away. That's real progress, and you're ready to test yourself against the next level.`;
+  else if(life&&!S.pro)cheer=idx<3?`Welcome back! Your lifetime stats place you in ${D[idx].n}. To allow for rust, a director may start you one division lower, in ${D[idx+1].n}, never lower than that, and you're re-checked after your first 2 events.`:"Welcome back! Your lifetime stats place you in Copper 4, and you're re-checked after your first 2 events.";
+  else if(light&&!S.pro)cheer="Great to have you! You'll start in Copper 4 while you build up rounds, and a director re-checks your placement after a few events. Play often and your numbers will tell your story.";
+  $("cheer").textContent=cheer;
+  $("mk").style.left=(score/10)+"%";$("mk").dataset.v=score;
+  for(const s of $("bar").querySelectorAll(".seg"))s.classList.toggle("dim",+s.dataset.i!==byScore);
+  $("math").innerHTML=[["PPR × 100",Math.round(base)],["SPR adjustment",sg(adj)],["Placement score (max 1,000)",score.toLocaleString()]].map(([k,v])=>`<div><small>${k}</small><b>${v}</b></div>`).join("");
+
+  const R=[];
+  if(closeUp){const nd=D[idx-1];R.push(["up",`Think about playing up to ${nd.n}`,`You're within ${nd.lo-score} points of the line. You can enter a higher bracket at any event except blind draws, and you'd earn ${nd.n} points: ${nd.win} for a win instead of ${D[idx].win}. Tough brackets also sharpen your game fast.`]);}
+  if(life&&!S.pro)R.push(["up","Your starting range",idx<3?`${D[idx].n} or ${D[idx+1].n}. A director confirms which, based on your lifetime numbers and how recently you've played. Play well in your first 2 events and you move up after one review.`:"Copper 4. Play well in your first 2 events and you move up after one review."]);
+  if(idx>0&&!S.pro&&!light){const nd=D[idx-1],need=nd.lo-score;if(!closeUp){const p=Math.max(0,(nd.lo-adj)/100);R.push(["",`Your next goal: ${nd.n}`,`You need ${need} more placement points. At your current SPR, that's about a ${f1(p)} PPR.`]);}}
+  if(idx===0&&!S.pro&&!life)R.push(["","Defend your spot",`Copper 1 starts at 800. Moving down takes two reviews in a row below the line, so one off event won't drop you.`]);
+  if(S.pro)R.push(["","Bring your best every event","Pros start at the top. Copper 1 points (100 for a Copper Series win) make every event count toward Player of the Year."]);
+  if(closeDown&&!S.pro)R.push(["",`You just cleared the ${D[idx].n} line`,`You're ${score-D[idx].lo} points over it, so a director will take a second look. Keep logging rounds to lock it in.`]);
+  if(S.spr<50)R.push(["","Lift your SPR","Your SPR is pulling your score down. Playing more rated matches against strong opponents is the quickest way to raise it."]);
+  if(review||light)R.push(["",light?"Get to 20 rounds":"Log more rounds",light?`You have ${S.rds}. Reach 20 rounds in 120 days to be placed by your score instead of starting in Copper 4.`:`You have ${S.rds}. Reaching 60 rounds in 120 days gives the director a fuller picture and a clear placement.`]);
+  R.push(["","Mix in Doubles","Doubles teams play in the higher-placed partner's division. Partnering with a stronger player is a great way to play up and learn."]);
+  R.push(["","Stay consistent in Scoreholio","Use the same Scoreholio account for every point event so all your rounds count toward your stats."]);
+  $("recs").innerHTML=R.slice(0,4).map(([c,t,b])=>`<li class="${c}"><b>${t}</b>${b}</li>`).join("");
+  $("dt").innerHTML=D.map((d,i)=>`<tr class="${i===idx?"on":""}"><td>${d.n}</td><td class="n">${i===0?"800 and up":i===3?"Under 500":d.lo+"–"+d.hi}</td><td class="n">${d.win} pts</td></tr>`).join("");
+  try{localStorage.setItem("azcl-place",JSON.stringify(S))}catch(e){}
+}
+$("ppr").value=S.ppr;$("spr").value=S.spr;$("rds").value=S.rds;$("pro").checked=S.pro;$("ret").checked=S.ret;
+$("ppr").addEventListener("input",e=>{S.ppr=+e.target.value;render()});
+$("spr").addEventListener("input",e=>{S.spr=+e.target.value;render()});
+$("rds").addEventListener("input",e=>{S.rds=+e.target.value;render()});
+$("pro").addEventListener("change",e=>{S.pro=e.target.checked;render()});
+$("ret").addEventListener("change",e=>{S.ret=e.target.checked;render()});
+$("f").addEventListener("submit",e=>e.preventDefault());
+render();
+}
+</script>
+</body>
+</html>
