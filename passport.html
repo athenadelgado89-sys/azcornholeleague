@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>AZ Player Passport · AZCL</title>
+<meta name="description" content="Every AZ Player Passport badge: Club Collector, 2027 milestones, club recognition, legacy honors and vendor recognition, and how to earn each one.">
+<link rel="icon" href="assets/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bowlby+One&family=Oswald:wght@500;600;700&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: league guide, proud and welcoming
+   IDEA: a passport you fill with stamps from every Arizona club
+   PICTURE: night banner with rays, then each badge family laid out like passport pages
+   COLOUR and TYPE: AZCL night, copper, gold, red, blue, cream; Bowlby One + Oswald + Source Sans 3
+   LAYOUT: banner, section links, five badge sections, call to action */
+:root{color-scheme:light dark;
+--night:#070D1F;--gold:#F8BE36;--red:#AA1420;--copper:#E17131;--blue:#0E3D7A;--cream:#FFF4E6;
+--bg:light-dark(#FFF4E6,#070D1F);--card:light-dark(#ffffff,#111a33);--ink:light-dark(#070D1F,#FFF4E6);
+--muted:light-dark(#5b4e44,#c3b9aa);--line:light-dark(#d9c3a0,#26304d);--soft:light-dark(#f3e3c6,#18213d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{margin:0;font-weight:400;line-height:1.05;text-wrap:balance}
+a:focus-visible{outline:3px solid var(--copper);outline-offset:2px}
+.top{background:var(--night);color:var(--cream);position:relative;overflow:hidden;border-bottom:6px solid var(--copper)}
+.top svg{position:absolute;right:-60px;top:-40px;width:520px;height:340px}
+.back{position:relative;display:inline-flex;align-items:center;min-height:44px;color:var(--gold);font:600 15px Oswald,sans-serif;text-decoration:none;margin-bottom:8px}
+.brand{position:relative;display:flex;gap:20px;align-items:center}
+.brand img{width:clamp(84px,12vw,124px);height:auto;flex:none}
+.brand p{margin:8px 0 0;color:var(--gold);font:500 17px Oswald,sans-serif}
+h1{font-family:"Bowlby One",Impact,sans-serif;font-size:clamp(34px,6vw,60px);text-transform:uppercase}
+.lede{position:relative;max-width:660px;margin:18px 0 0;color:#d6cab8;font-size:17px}
+.links{display:flex;gap:8px;overflow-x:auto;padding:16px max(5vw,16px);background:var(--soft);position:sticky;top:0;z-index:2}
+.links a{flex:none;min-height:40px;display:inline-flex;align-items:center;padding:0 14px;border-radius:8px;border:2px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font:600 14px Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+section.sec{padding:40px 0 8px;scroll-margin-top:80px}
+.sec h2{font:600 30px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.03em}
+.sec .how{display:flex;flex-wrap:wrap;gap:8px 24px;margin-top:10px;align-items:flex-start}
+.sec .how p{margin:0;max-width:640px;font-size:17px}
+.who{align-self:flex-start;display:inline-block;font:600 13px Oswald,sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:4px 10px;border-radius:4px;background:var(--night);color:var(--gold)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:22px 16px;margin-top:22px}
+.b{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.b img{width:116px;height:116px;object-fit:contain}
+.b b{font:600 17px Oswald,sans-serif;text-transform:uppercase;letter-spacing:.02em;line-height:1.2}
+.b small{font-size:14px;color:var(--muted);line-height:1.4}
+.clubs{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:20px 12px;margin-top:22px}
+.clubs .b b{font:600 14px "Source Sans 3",sans-serif;text-transform:none;letter-spacing:0}
+.bdg-club{width:var(--s);height:var(--s);border-radius:50%;background:#FFF4E6;border:calc(var(--s)*.07) solid #0E3D7A;box-shadow:inset 0 0 0 calc(var(--s)*.035) #F8BE36;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.bdg-club img{width:70%!important;height:70%!important;object-fit:contain}
+.bdg-club span{font:400 calc(var(--s)*.3)/1 "Bowlby One",sans-serif;color:#0E3D7A}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px;margin-top:8px}
+.dark{background:var(--night);color:var(--cream);border-color:var(--night)}.dark small{color:#c9bca8}.dark .who{background:var(--gold);color:var(--night)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.btn{display:inline-flex;align-items:center;min-height:46px;padding:0 18px;border-radius:8px;text-decoration:none;font:600 15px Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase}
+.btn.gold{background:var(--gold);color:var(--night)}.btn.line{border:2px solid var(--line);color:var(--ink)}
+.note{font-size:14px;color:var(--muted);margin:14px 0 0}
+</style>
+</head>
+<body>
+<header class="top band">
+  <svg viewBox="0 0 520 340" aria-hidden="true"><g id="r"></g></svg>
+  <div class="wrap" style="position:relative"><a href="/" class="back">← azcornholeleague.com</a></div>
+  <div class="wrap brand">
+    <img src="assets/logo.png" alt="Arizona Cornhole League logo">
+    <div><h1>AZ Player Passport</h1><p>Badges for the clubs you visit, the events you play and the honors you earn</p></div>
+  </div>
+  <p class="wrap lede">Every AZCL player profile has a Passport. Grey badges are still out there to earn; they turn full color as you collect them. Here's every badge and how to get it.</p>
+</header>
+
+<nav class="links" aria-label="Badge sections">
+  <a href="#clubs">Club collector</a><a href="#milestones">2027 milestones</a><a href="#recognition">Club recognition</a><a href="#legacy">Legacy honors</a><a href="#vendors">Vendor recognition</a><a href="#start">Get started</a>
+</nav>
+
+<main class="band" style="padding-top:8px"><div class="wrap">
+
+  <section class="sec" id="clubs">
+    <h2>Club collector</h2>
+    <div class="how"><p>Every AZCL club has its own badge, made from the club's logo. It unlocks the first time you play an event at that club, starting January 1, 2027. You need a player profile to collect them.</p><span class="who">Earned by playing</span></div>
+    <div class="clubs" id="club-grid"><p class="note">Loading clubs…</p></div>
+    <p class="note">New clubs get a badge as soon as they join the AZCL directory.</p>
+  </section>
+
+  <section class="sec" id="milestones">
+    <h2>2027 milestones</h2>
+    <div class="how"><p>Count every AZCL event you play in 2027: Local, Copper Series and the AZ State Championships. Events are counted from the AZCL seasons in Scoreholio, so play under the same Scoreholio account you use with the AZCL.</p><span class="who">Earned by playing</span></div>
+    <div class="grid" id="ms-grid"></div>
+  </section>
+
+  <section class="sec" id="recognition">
+    <h2>Club recognition</h2>
+    <div class="how"><p>Club directors give these to players at their club. Each one shows the month it was given and the club that gave it, with the club's logo.</p><span class="who">Given by clubs</span></div>
+    <div class="grid" id="rec-grid"></div>
+  </section>
+
+  <section class="sec" id="legacy">
+    <h2>Legacy honors</h2>
+    <div class="how"><p>Past titles and seasons, added to profiles by the AZCL. Legacy honors only show on a profile once they've been earned.</p><span class="who">Added by the AZCL</span></div>
+    <div class="grid" id="leg-grid"></div>
+  </section>
+
+  <section class="sec" id="vendors">
+    <h2>Vendor recognition</h2>
+    <div class="how"><p>Vendors who support Arizona cornhole earn these from the clubs they help, or from the AZCL. They show on the vendor's listing in the AZCL directory.</p><span class="who">Given by clubs and the AZCL</span></div>
+    <div class="grid" id="ven-grid"></div>
+  </section>
+
+  <section class="sec" id="start">
+    <div class="panel dark">
+      <h2 style="color:var(--gold)">Start your Passport</h2>
+      <p style="margin:10px 0 0;max-width:640px;font-size:17px">Create your free player profile, then play AZCL events in 2027. Club directors: sign in to Club login to give badges and nominate players for the AZ Cornhole Hall of Fame.</p>
+      <div class="cta"><a class="btn gold" href="player.html">Create your player profile</a><a class="btn line" style="color:var(--cream);border-color:#33405f" href="manage.html">Club login</a><a class="btn line" style="color:var(--cream);border-color:#33405f" href="/#players">Browse players</a></div>
+    </div>
+  </section>
+</div></main>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js"></script>
+<script src="config.js?v=202611202201"></script>
+<script src="common.js?v=202611202201"></script>
+<script src="badges.js?v=202611301530"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  let r = ""; for (let i = 0; i < 9; i++) { const a = (-160 + i * 17) * Math.PI / 180, b = a + 7 * Math.PI / 180, cx = 470, cy = 330, R = 620;
+    r += `<path d="M${cx} ${cy}L${cx + R * Math.cos(a)} ${cy + R * Math.sin(a)}L${cx + R * Math.cos(b)} ${cy + R * Math.sin(b)}Z" fill="${["#AA1420", "#F8BE36", "#E17131"][i % 3]}"/>`; }
+  $("r").innerHTML = r;
+  const B = window.AZCL_BADGES, esc = B.esc;
+  const card = (src, title, text) => `<div class="b"><img src="${esc(src)}" alt="${esc(title)} badge" loading="lazy"><b>${esc(title)}</b><small>${esc(text)}</small></div>`;
+  $("ms-grid").innerHTML = B.MILESTONES.map(m => card(B.IMG + m.img + ".png", m.title, m.text)).join("");
+  $("rec-grid").innerHTML = B.CLUB_PLAYER.map(d => card(B.imgFor(d), d.title, d.text)).join("");
+  $("leg-grid").innerHTML = B.LEGACY.map(d => card(B.imgFor(d), d.title, d.text + (d.years ? ` Years ${d.years[0]} to ${d.years[d.years.length - 1]}, plus future seasons.` : ""))).join("");
+  $("ven-grid").innerHTML = B.VENDOR.map(d => card(B.imgFor(d), d.title, d.text)).join("");
+  const A = window.AZCL;
+  if (A && A.sb) {
+    A.sb.from("clubs").select("id,name,city,logo_path").eq("status", "approved").order("name").then(res => {
+      const list = res.error ? [] : res.data;
+      $("club-grid").innerHTML = list.length
+        ? list.map(c => `<div class="b">${B.clubBadge(c, A.fileUrl, { size: 112 })}<b>${esc(c.name)}</b>${c.city ? `<small>${esc(c.city)}</small>` : ""}</div>`).join("")
+        : `<p class="note">Club badges are loading slowly. Refresh to try again.</p>`;
+    });
+  } else $("club-grid").innerHTML = `<p class="note">Club badges couldn't load right now.</p>`;
+}
+</script>
+</body>
+</html>

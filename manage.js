@@ -106,7 +106,81 @@
     preview("#ed-logo-current", c.logo_path, "Current logo. Choose a file to replace it.");
     LINKS.forEach(([k]) => ($("#ed-" + k).value = c[k] || ""));
     await loadLists();
+    loadRec();
   }
+  /* ---------- Recognition badges and award requests ---------- */
+  const BD = window.AZCL_BADGES;
+  const R = { who: "player", players: null, vendors: null, awards: [], reqs: [], ready: true };
+  const recDefs = () => (R.who === "vendor" ? BD.VENDOR.filter(d => !d.adminOnly) : BD.CLUB_PLAYER);
+  function monthOptions() {
+    const d = new Date(); const out = [];
+    for (let i = 0; i < 12; i++) { const y = d.getFullYear(), m = d.getMonth() + 1; out.push([`${y}-${m}`, `${BD.MONTHS[m - 1]} ${y}`]); d.setMonth(d.getMonth() - 1); }
+    return out;
+  }
+  function syncRec() {
+    document.querySelectorAll("[data-rec-who]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.recWho === R.who)));
+    const cur = $("#rec-badge").value;
+    $("#rec-badge").innerHTML = recDefs().map(d => `<option value="${d.key}">${esc(d.title)}</option>`).join("");
+    if (recDefs().some(d => d.key === cur)) $("#rec-badge").value = cur;
+    const list = R.who === "vendor" ? (R.vendors || []) : (R.players || []);
+    $("#rec-to-label").innerHTML = R.who === "vendor" ? `Vendor <span class="hint">Vendors in the AZCL directory</span>` : `Player <span class="hint">Players with an AZCL profile</span>`;
+    $("#rec-to").innerHTML = `<option value="">Choose…</option>` + list.map(x => `<option value="${x.id}">${esc(x.display_name || x.name)}${x.city ? ` (${esc(x.city)})` : ""}</option>`).join("");
+    const def = BD.byKey($("#rec-badge").value);
+    $("#rec-month-wrap").hidden = !def;
+    if (!$("#rec-month").options.length) $("#rec-month").innerHTML = monthOptions().map(([v, l]) => `<option value="${v}">${l}</option>`).join("");
+    $("#rec-rule").textContent = def ? def.text : "";
+  }
+  async function loadRec() {
+    const c = M.club; if (!c || !BD) return;
+    if (!R.players) {
+      const [p, v] = await Promise.all([sb.from("players").select("id,display_name,city").eq("hidden", false).order("display_name"), sb.from("vendors").select("id,name,city").eq("status", "approved").order("name")]);
+      R.players = p.data || []; R.vendors = v.data || [];
+    }
+    const [a, q] = await Promise.all([
+      sb.from("badge_awards").select("*").eq("club_id", c.id).order("created_at", { ascending: false }),
+      sb.from("award_requests").select("*").eq("club_id", c.id).order("created_at", { ascending: false })
+    ]);
+    R.ready = !a.error;
+    if (!R.ready) { $("#rec-list").innerHTML = `<p class="muted">Badges aren't switched on yet. Check back soon.</p>`; $("#rec-give").disabled = true; $("#req-send").disabled = true; return; }
+    $("#rec-give").disabled = false; $("#req-send").disabled = false;
+    R.awards = a.data || []; R.reqs = q.error ? [] : (q.data || []);
+    syncRec(); renderRec();
+  }
+  function renderRec() {
+    const name = a => a.player_id ? ((R.players || []).find(p => p.id === a.player_id) || {}).display_name : ((R.vendors || []).find(v => v.id === a.vendor_id) || {}).name;
+    $("#rec-list").innerHTML = R.awards.length ? `<ul class="ev-compact">${R.awards.map(a => { const d = BD.byKey(a.badge_key) || { title: a.badge_key, img: "" };
+      return `<li><img src="${esc(BD.imgFor(d))}" alt="" width="40" height="40"><span class="evc-main"><b>${esc(name(a) || "Removed profile")}${a.vendor_id ? ` <span class="tag">Vendor</span>` : ""}</b><span>${esc(d.title)}${BD.when(a) ? " · " + esc(BD.when(a)) : ""}</span></span></li>`; }).join("")}</ul>`
+      : `<p class="muted">Your club hasn't given any badges yet.</p>`;
+    const KIND = { "hall-of-fame": "Hall of Fame nomination", "new-badge": "New club badge", "remove-badge": "Remove a badge", special: "Special request" };
+    $("#req-list").innerHTML = R.reqs.length ? `<h3 style="margin:18px 0 8px">Your requests</h3><ul class="ev-compact">${R.reqs.map(r => `<li><span class="evc-main"><b>${esc(KIND[r.kind] || r.kind)}${r.subject ? " · " + esc(r.subject) : ""}</b><span>${esc(window.AZCL.fmtDate(r.created_at.slice(0, 10)))} · ${r.handled ? "Handled" : "Waiting for the AZCL"}</span></span></li>`).join("")}</ul>` : "";
+  }
+  document.querySelectorAll("[data-rec-who]").forEach(b => b.addEventListener("click", () => { R.who = b.dataset.recWho; syncRec(); }));
+  $("#rec-badge").addEventListener("change", syncRec);
+  $("#rec-give").addEventListener("click", async () => {
+    const err = $("#rec-err"); err.textContent = "";
+    const def = BD.byKey($("#rec-badge").value), to = $("#rec-to").value;
+    if (!to) { err.textContent = `Choose a ${R.who} first.`; return; }
+    const [y, m] = $("#rec-month").value.split("-").map(Number);
+    const row = { badge_key: def.key, club_id: M.club.id, year: y, month: m, note: $("#rec-note").value.trim() || null, [R.who === "vendor" ? "vendor_id" : "player_id"]: to };
+    const btn = $("#rec-give"); btn.disabled = true;
+    const { error } = await sb.from("badge_awards").insert(row);
+    btn.disabled = false;
+    if (error) { err.textContent = /duplicate|unique/i.test(error.message) ? `Your club already gave ${def.title} for ${BD.MONTHS[m - 1]} ${y}.` : "Couldn't give that badge. Try again."; return; }
+    $("#rec-note").value = ""; $("#rec-to").value = "";
+    toast(`${def.title} given. It's on their AZCL page now.`); loadRec();
+  });
+  $("#req-send").addEventListener("click", async () => {
+    const err = $("#req-err"); err.textContent = "";
+    const details = $("#req-details").value.trim();
+    if (!details) { err.textContent = "Add a few details so we know what you're asking for."; return; }
+    const btn = $("#req-send"); btn.disabled = true;
+    const { error } = await sb.from("award_requests").insert({ club_id: M.club.id, kind: $("#req-kind").value, subject: $("#req-subject").value.trim() || null, details });
+    btn.disabled = false;
+    if (error) { err.textContent = "Couldn't send that. Try again."; return; }
+    $("#req-details").value = ""; $("#req-subject").value = "";
+    toast("Sent to the AZCL. We'll follow up by email."); loadRec();
+  });
+
   function preview(sel, path, text) {
     const el = $(sel);
     if (path) { el.hidden = false; el.innerHTML = `<img src="${esc(fileUrl(path))}" alt="">${text}`; } else { el.hidden = true; el.innerHTML = ""; }

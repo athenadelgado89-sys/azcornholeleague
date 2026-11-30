@@ -15,7 +15,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@600;800;900&family=Manrope:wght@400;500;600;700;800&display=swap">
-<link rel="stylesheet" href="styles.css?v=202611301415">
+<link rel="stylesheet" href="styles.css?v=202611301530">
 </head>
 <body>
 <header class="top">
@@ -34,7 +34,7 @@
   <section id="auth" hidden>
     <div class="admin-login">
       <h1 id="auth-title">Club login</h1>
-      <p style="color:var(--muted);margin:0" id="auth-sub">For club organizers. Sign in to edit your club page: About Us, photos, Player of the Week and sponsors.</p>
+      <p style="color:var(--muted);margin:0" id="auth-sub">For club organizers. Sign in to edit your club page (About Us, photos, Player of the Week and sponsors) and give recognition badges.</p>
       <div class="tabs" role="group" aria-label="Account" style="margin:16px 0 0">
         <button type="button" data-mode="signin" aria-pressed="true">Sign in</button>
         <button type="button" data-mode="signup" aria-pressed="false">Create account</button>
@@ -155,6 +155,41 @@
       <div class="form-foot"><span class="err" id="sp-err" role="alert"></span><button class="btn btn-primary btn-sm" type="button" id="sp-add">Add sponsor</button></div>
       <div id="sp-list"></div>
     </div>
+
+    <div class="ed-card" id="rec-card">
+      <h2>Recognition badges</h2>
+      <p class="muted" style="margin-top:0">Give your club's badges to players and vendors. They show on their AZCL page with your club's name and logo. Clubs can't remove badges, so double-check before you give one. Need one removed? Use Request an award below. <a href="passport.html#recognition" target="_blank" rel="noopener">See all badges</a></p>
+      <div class="tabs" role="group" aria-label="Give to" style="margin:0 0 12px">
+        <button type="button" data-rec-who="player" aria-pressed="true">Player</button>
+        <button type="button" data-rec-who="vendor" aria-pressed="false">Vendor</button>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="rec-badge">Badge</label><select id="rec-badge"></select></div>
+        <div class="fld"><label for="rec-to" id="rec-to-label">Player <span class="hint">Players with an AZCL profile</span></label><select id="rec-to"></select></div>
+      </div>
+      <div class="row2" id="rec-month-wrap"><div class="fld"><label for="rec-month">Month</label><select id="rec-month"></select></div><div class="fld"><span class="hint" id="rec-rule"></span></div></div>
+      <div class="fld"><label for="rec-note">Why they earned it <span class="hint">Optional. Shows on their page.</span></label><textarea id="rec-note" maxlength="300" rows="2"></textarea></div>
+      <div class="form-foot"><span class="err" id="rec-err" role="alert"></span><button class="btn btn-primary btn-sm" type="button" id="rec-give">Give badge</button></div>
+      <h3 style="margin:18px 0 8px">Given by your club</h3>
+      <div id="rec-list"></div>
+    </div>
+
+    <div class="ed-card" id="req-card">
+      <h2>Request an award</h2>
+      <p class="muted" style="margin-top:0">Nominate a player for the AZ Cornhole Hall of Fame, suggest a new club badge, ask for a badge to be removed, or send a special request. The AZCL admin reviews every request and follows up by email.</p>
+      <div class="row2">
+        <div class="fld"><label for="req-kind">Request</label><select id="req-kind">
+          <option value="hall-of-fame">Nominate for the AZ Cornhole Hall of Fame</option>
+          <option value="new-badge">Suggest a new club badge</option>
+          <option value="remove-badge">Remove a badge we gave</option>
+          <option value="special">Special request</option>
+        </select></div>
+        <div class="fld"><label for="req-subject">Player or vendor <span class="hint">If it's for someone</span></label><input id="req-subject" maxlength="120"></div>
+      </div>
+      <div class="fld"><label for="req-details">Details</label><textarea id="req-details" maxlength="2000" rows="4" placeholder="What the award is for and why this player deserves it"></textarea></div>
+      <div class="form-foot"><span class="err" id="req-err" role="alert"></span><button class="btn btn-primary btn-sm" type="button" id="req-send">Send to AZCL</button></div>
+      <div id="req-list"></div>
+    </div>
   </section>
 
   <div id="manage-note"></div>
@@ -165,7 +200,8 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.112.4/dist/umd/supabase.js"></script>
 <script src="config.js?v=202611202201"></script>
 <script src="common.js?v=202611202201"></script>
-<script src="manage.js?v=202611202201"></script>
+<script src="badges.js?v=202611301530"></script>
+<script src="manage.js?v=202611301530"></script>
 <script>if ("serviceWorker" in navigator) navigator.serviceWorker.register("/sw.js").catch(() => {});</script>
 </body>
 </html>

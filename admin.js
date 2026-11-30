@@ -45,6 +45,8 @@
     A.msgsReady = !cm.error; A.msgs = cm.data || [];
     const hr = await sb.from("host_requests").select("*").order("created_at", { ascending: false });
     A.hostsReady = !hr.error; A.hosts = hr.data || [];
+    const [ba, ar] = await Promise.all([sb.from("badge_awards").select("*").order("created_at", { ascending: false }).limit(500), sb.from("award_requests").select("*").order("created_at", { ascending: false })]);
+    A.badgesReady = !ba.error; A.awards = ba.data || []; A.reqs = ar.data || [];
     const mg = await sb.from("club_managers").select("club_id,email").order("email");
     A.managersReady = !mg.error; A.managers = mg.data || [];
     const pendingIds = [...A.clubs, ...A.vendors, ...A.events].filter(x => x.status === "pending").map(x => x.id);
@@ -142,6 +144,66 @@
     </div>`;
   }
 
+  /* ---------- Badges (AZ Player Passport) ---------- */
+  const BD = window.AZCL_BADGES;
+  const KIND = { "hall-of-fame": "Hall of Fame nomination", "new-badge": "New club badge idea", "remove-badge": "Remove a badge", special: "Special request" };
+  function renderBadgesAdmin(section) {
+    if (!A.badgesReady) return `<div class="notice">Badges aren't set up yet. Run 14-badges.sql in Supabase first.</div>`;
+    const club = id => A.clubs.find(c => c.id === id);
+    const who = a => a.player_id ? ((A.players.find(p => p.id === a.player_id) || {}).display_name || "Removed player") : ((A.vendors.find(v => v.id === a.vendor_id) || {}).name || "Removed vendor");
+    const yr = new Date().getFullYear();
+    const form = `<div class="qitem" style="display:block">
+      <div class="row2">
+        <div class="fld"><label for="bg-who">Give to</label><select id="bg-who"><option value="player">Player</option><option value="vendor">Vendor</option></select></div>
+        <div class="fld"><label for="bg-to">Player or vendor</label><select id="bg-to"></select></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="bg-key">Badge</label><select id="bg-key"></select></div>
+        <div class="fld"><label for="bg-club">Given by</label><select id="bg-club"><option value="">The AZCL</option>${A.clubs.filter(c => c.status === "approved").map(c => `<option value="${c.id}">${esc(c.name)}</option>`).join("")}</select></div>
+      </div>
+      <div class="row2">
+        <div class="fld"><label for="bg-year">Year <span class="hint">Season year, or the induction year for the Hall of Fame</span></label><input id="bg-year" type="number" min="1990" max="2100" value="${yr}"></div>
+        <div class="fld"><label for="bg-month">Month <span class="hint">Optional</span></label><select id="bg-month"><option value="">None</option>${BD.MONTHS.map((m, i) => `<option value="${i + 1}">${m}</option>`).join("")}</select></div>
+      </div>
+      <div class="fld"><label for="bg-note">Note <span class="hint">Optional. Shows on their page.</span></label><input id="bg-note" maxlength="300"></div>
+      <div class="form-foot"><span class="hint" id="bg-rule"></span><button class="btn btn-primary btn-sm" data-act="bdg-give">Give badge</button></div>
+    </div>`;
+    const reqs = A.reqs.length ? `<div class="queue">${A.reqs.map(r => `<article class="qitem" style="${r.handled ? "opacity:.65" : ""}">
+        <span class="thumb" style="font-size:14px">${esc(initials((club(r.club_id) || {}).name || "AZ"))}</span>
+        <div style="min-width:0">${r.handled ? `<span class="badge-new">Handled</span>` : `<span class="badge-upd">New</span>`} <span class="tag">${esc(KIND[r.kind] || r.kind)}</span>
+          <h3>${esc((club(r.club_id) || {}).name || "Club")}${r.subject ? " · " + esc(r.subject) : ""}</h3>
+          <p style="white-space:pre-wrap;margin:6px 0">${esc(r.details)}</p>
+          <p class="muted" style="font-size:13px;margin:0">${esc(r.created_by || "")} · ${esc(new Date(r.created_at).toLocaleString())}</p></div>
+        <div class="q-actions"><button class="btn btn-ghost btn-sm" data-act="req-toggle" data-id="${r.id}" data-handled="${r.handled}">${r.handled ? "Mark new" : "Mark handled"}</button><button class="linkbtn" data-act="req-del" data-id="${r.id}">Delete</button></div>
+      </article>`).join("")}</div>` : `<div class="empty"><b>No requests</b>Hall of Fame nominations, badge ideas and removal requests from clubs show up here.</div>`;
+    const list = A.awards.length ? `<div class="queue">${A.awards.map(a => { const d = BD.byKey(a.badge_key) || { title: a.badge_key, img: "" };
+        return `<article class="qitem"><img class="thumb" src="${esc(BD.imgFor(d, a.year))}" alt="">
+        <div style="min-width:0">${a.vendor_id ? `<span class="tag">Vendor</span> ` : ""}<h3>${esc(who(a))}</h3><p style="margin:4px 0">${esc(d.title)}${BD.when(a) ? " · " + esc(BD.when(a)) : ""} · from ${esc(a.club_id ? (club(a.club_id) || {}).name || "a club" : "the AZCL")}</p>${a.note ? `<p class="muted" style="margin:0;font-size:13px">${esc(a.note)}</p>` : ""}</div>
+        <div class="q-actions">${A.confirm === "bdg:" + a.id ? `<button class="btn btn-sm btn-danger" data-act="bdg-del" data-id="${a.id}">Remove badge</button><button class="linkbtn" data-act="cancel">Keep</button>` : `<button class="btn btn-ghost btn-sm" data-act="bdg-ask" data-id="${a.id}">Remove</button>`}</div></article>`; }).join("")}</div>` : `<div class="empty"><b>No badges given yet</b></div>`;
+    return section("Give a badge", form) + section(`Requests from clubs (${A.reqs.filter(r => !r.handled).length} new)`, reqs) + section(`Badges given (${A.awards.length})`, list) +
+      `<p class="muted">Club collector and 2027 milestone badges come from the AZCL Scoreholio seasons, so they aren't given here. <a href="passport.html" target="_blank" rel="noopener">See every badge</a></p>`;
+  }
+  function syncBadgeForm() {
+    const whoSel = document.getElementById("bg-who"); if (!whoSel) return;
+    const fill = () => {
+      const v = whoSel.value === "vendor";
+      document.getElementById("bg-to").innerHTML = `<option value="">Choose…</option>` + (v ? A.vendors.filter(x => x.status === "approved").map(x => `<option value="${x.id}">${esc(x.name)}</option>`) : A.players.map(x => `<option value="${x.id}">${esc(x.display_name)}${x.hidden ? " (hidden)" : ""}</option>`)).join("");
+      const defs = v ? BD.VENDOR : [...BD.CLUB_PLAYER, ...BD.LEGACY];
+      document.getElementById("bg-key").innerHTML = defs.map(d => `<option value="${d.key}">${esc(d.title)}</option>`).join("");
+      rule();
+    };
+    const rule = () => { const d = BD.byKey(document.getElementById("bg-key").value); document.getElementById("bg-rule").textContent = d ? d.text : ""; };
+    whoSel.addEventListener("change", fill); document.getElementById("bg-key").addEventListener("change", rule); fill();
+  }
+  async function giveBadge() {
+    const who = document.getElementById("bg-who").value, to = document.getElementById("bg-to").value, key = document.getElementById("bg-key").value;
+    if (!to) throw new Error(`choose a ${who} first`);
+    const year = Number(document.getElementById("bg-year").value) || null, month = Number(document.getElementById("bg-month").value) || null;
+    const row = { badge_key: key, year, month, club_id: document.getElementById("bg-club").value || null, note: document.getElementById("bg-note").value.trim() || null, [who === "vendor" ? "vendor_id" : "player_id"]: to };
+    const { error } = await sb.from("badge_awards").insert(row);
+    if (error) throw new Error(/duplicate|unique/i.test(error.message) ? "that club already has one for that month" : error.message);
+  }
+
   function render() {
     const pc = A.clubs.filter(x => x.status === "pending"), pv = A.vendors.filter(x => x.status === "pending"), pe = A.events.filter(x => x.status === "pending");
     $("#count-pending").textContent = pc.length + pv.length + pe.length; $("#count-pending").hidden = !(pc.length + pv.length + pe.length);
@@ -151,6 +213,8 @@
     $("#count-msgs").textContent = newMsgs; $("#count-msgs").hidden = !newMsgs;
     const newHosts = (A.hosts || []).filter(h => !h.handled).length;
     $("#count-hosts").textContent = newHosts; $("#count-hosts").hidden = !newHosts;
+    const newReqs = (A.reqs || []).filter(r => !r.handled).length;
+    $("#count-reqs").textContent = newReqs; $("#count-reqs").hidden = !newReqs;
     document.querySelectorAll("[data-tab]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.tab === A.tab)));
     const body = $("#admin-body");
     const section = (title, html) => `<h2 style="font-size:24px;text-transform:uppercase;margin:24px 0 12px">${title}</h2>${html}`;
@@ -182,6 +246,9 @@
             </div>
           </div>
         </article>`).join("")}</div>` : `<div class="empty"><b>No messages yet</b>Messages from the Contact page show up here.</div>`;
+    } else if (A.tab === "badges") {
+      body.innerHTML = renderBadgesAdmin(section);
+      syncBadgeForm();
     } else if (A.tab === "hosts") {
       if (!A.hostsReady) { body.innerHTML = `<div class="notice">Host requests aren't set up yet. Run 04-host-requests.sql in Supabase first.</div>`; return; }
       body.innerHTML = A.hosts.length ? `<div class="queue">${A.hosts.map(h => {
@@ -534,6 +601,7 @@
     if (act === "host-ask") { A.confirm = "host:" + id; render(); return; }
     if (act === "sp-ask") { A.confirm = "sp:" + id; render(); return; }
     if (act === "msg-ask") { A.confirm = "msg:" + id; render(); return; }
+    if (act === "bdg-ask") { A.confirm = "bdg:" + id; render(); return; }
     A.busy = true; b.disabled = true;
     try {
       if (act === "approve") { await approve(type, id); toast("Approved. It's live on the site."); }
@@ -555,6 +623,10 @@
       if (act === "msg-toggle") { const { error } = await sb.from("contact_messages").update({ handled: b.dataset.handled !== "true" }).eq("id", id); if (error) throw error; toast("Updated."); }
       if (act === "msg-del") { const { error } = await sb.from("contact_messages").delete().eq("id", id); if (error) throw error; toast("Deleted."); }
       if (act === "host-toggle") { const { error } = await sb.from("host_requests").update({ handled: b.dataset.handled !== "true" }).eq("id", id); if (error) throw error; toast("Updated."); }
+      if (act === "bdg-give") { await giveBadge(); toast("Badge given. It's on their page now."); }
+      if (act === "bdg-del") { const { error } = await sb.from("badge_awards").delete().eq("id", id); if (error) throw error; toast("Badge removed."); }
+      if (act === "req-toggle") { const { error } = await sb.from("award_requests").update({ handled: b.dataset.handled !== "true" }).eq("id", id); if (error) throw error; toast("Updated."); }
+      if (act === "req-del") { const { error } = await sb.from("award_requests").delete().eq("id", id); if (error) throw error; toast("Deleted."); }
       if (act === "host-del") { const { error } = await sb.from("host_requests").delete().eq("id", id); if (error) throw error; toast("Deleted."); }
       if (act === "mgr-add") {
         const email = (document.getElementById("mgr-" + id).value || "").trim().toLowerCase();

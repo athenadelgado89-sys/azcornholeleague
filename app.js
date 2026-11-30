@@ -78,6 +78,16 @@
     }).join("");
   }
 
+  function vendorBadges(id) {
+    const B = window.AZCL_BADGES; const list = (S.vendorBadges || []).filter(a => a.vendor_id === id);
+    if (!B || !list.length) return "";
+    return `<div class="bdg-strip"><span class="eyebrow">Community impact</span>${list.slice(0, 8).map(a => {
+      const d = B.byKey(a.badge_key); if (!d) return "";
+      const c = a.club_id ? clubById(a.club_id) : null;
+      const label = `${d.title}${B.when(a) ? " · " + B.when(a) : ""} · from ${c ? c.name : "the AZCL"}`;
+      return `<img class="bdg-img" src="${esc(B.imgFor(d))}" alt="${esc(label)}" title="${esc(label)}" width="44" height="44" loading="lazy">`;
+    }).join("")}</div>`;
+  }
   function renderVendors() {
     const q = S.vq.trim().toLowerCase();
     const list = S.vendors.filter(v => (!S.vcat || v.category === S.vcat) && (!q || [v.name, v.blurb, v.city, v.category].some(x => (x || "").toLowerCase().includes(q))));
@@ -92,6 +102,7 @@
       return `<article class="club">
         <div class="club-top">${logoHtml(v.logo_path, v.name)}<div style="min-width:0">${v.category ? `<span class="vtag">${esc(v.category)}</span>` : ""}<h3>${esc(v.name)}</h3>${v.city ? `<div class="city">${esc(v.city)}, AZ</div>` : ""}</div></div>
         ${v.blurb ? `<p class="blurb">${esc(v.blurb)}</p>` : ""}
+        ${vendorBadges(v.id)}
         <div class="chips">${chips || `<span class="chip none">Links not added yet</span>`}</div>
         <div class="club-foot"><button class="linkbtn" type="button" data-edit-vendor="${esc(v.id)}">Update listing</button></div>
       </article>`;
@@ -180,6 +191,38 @@
   }
   const normName = n => (n || "").toLowerCase().replace(/[^a-z ]/g, "").replace(/\s+/g, " ").trim();
   const ordinal = n => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
+  /* ---------- AZ Player Passport ---------- */
+  const B = window.AZCL_BADGES;
+  // 2027 events played, from the AZCL Scoreholio seasons (best count per season, added across seasons)
+  function events2027(stats) {
+    const per = {};
+    (stats || []).filter(r => /2027/.test(r.season_name || "")).forEach(r => { const k = r.season_id || r.season_name; per[k] = Math.max(per[k] || 0, Number(r.played) || 0); });
+    return Object.values(per).reduce((a, b) => a + b, 0);
+  }
+  function fromHtml(a) {
+    const c = a.club_id ? clubById(a.club_id) : null;
+    return c ? `<span class="bdg-from">${B.clubBadge(c, fileUrl, { size: 24 })}From ${esc(c.name)}</span>` : `<span class="bdg-from"><img src="assets/mark.png" alt="" width="24" height="20">From the AZCL</span>`;
+  }
+  function passportHtml(awards, stats) {
+    if (!B) return "";
+    const ev = events2027(stats);
+    const got = new Set(); // club collector unlocks arrive with the 2027 season data
+    const clubs = S.clubs.slice().sort((a, b) => a.name.localeCompare(b.name));
+    const next = B.MILESTONES.find(m => ev < m.n);
+    const rec = awards.filter(a => B.CLUB_PLAYER.some(d => d.key === a.badge_key));
+    const leg = awards.filter(a => B.LEGACY.some(d => d.key === a.badge_key));
+    return `
+      <div class="bdg-sub" style="margin-top:0"><h3>Club collector</h3><span>${got.size} of ${clubs.length} clubs · unlocks the first time you play an event at that club in 2027</span></div>
+      <div class="bdg-grid">${clubs.map(c => `<div class="bdg">${B.clubBadge(c, fileUrl, { locked: !got.has(c.id) })}<b>${esc(c.name)}</b><span class="bdg-tag${got.has(c.id) ? " on" : ""}">${got.has(c.id) ? "Collected" : "Locked"}</span></div>`).join("")}</div>
+      <div class="bdg-sub"><h3>2027 milestones</h3><span>${ev} event${ev === 1 ? "" : "s"} played in 2027${next ? ` · ${next.n - ev} to ${next.n === 1 ? "your first event" : next.n + " events"}` : ""}</span></div>
+      <div class="bdg-bar" role="img" aria-label="${ev} of 100 events"><i style="width:${Math.min(100, ev)}%"></i></div>
+      <div class="bdg-grid">${B.MILESTONES.map(m => { const on = ev >= m.n; return `<div class="bdg">${B.img(B.IMG + m.img + ".png", m.title + (on ? " badge, earned" : " badge, locked"), 96, on ? "" : "locked")}<b>${esc(m.title)}</b><span class="bdg-tag${on ? " on" : ""}">${on ? "Earned" : (m.n - ev) + " to go"}</span></div>`; }).join("")}</div>
+      ${rec.length ? `<div class="bdg-sub"><h3>Club recognition</h3><span>Given by club directors</span></div>
+      <div class="bdg-rec">${rec.map(a => { const d = B.byKey(a.badge_key); return `<div class="bdg-card">${B.img(B.imgFor(d), d.title, 72)}<div><b>${esc(d.title)}</b><small>${esc(B.when(a))}</small>${fromHtml(a)}${a.note ? `<small>${esc(a.note)}</small>` : ""}</div></div>`; }).join("")}</div>` : ""}
+      ${leg.length ? `<div class="bdg-sub"><h3>Legacy honors</h3><span>Added by the AZCL</span></div>
+      <div class="bdg-grid">${leg.map(a => { const d = B.byKey(a.badge_key); return `<div class="bdg">${B.img(B.imgFor(d, a.year), d.title + (a.year ? " " + a.year : ""), 110)}<b>${esc(d.title)}</b>${a.year ? `<span class="bdg-tag on">${d.key === "hall-of-fame" ? "Inducted " : ""}${esc(a.year)}</span>` : ""}</div>`; }).join("")}</div>` : ""}
+      <p class="bdg-note"><a href="passport.html">How the AZ Player Passport works →</a></p>`;
+  }
   async function renderPlayerPage() {
     const box = $("#player-page"); const id = S.pagePlayer; if (!id) return;
     box.innerHTML = `<div class="empty"><b>Loading player…</b></div>`;
@@ -187,13 +230,14 @@
     const p = (S.players || []).find(x => x.id === id);
     if (!p) { box.innerHTML = `<div class="empty"><b>Player not found</b><a href="#players">Browse all players</a></div>`; return; }
     document.title = `${p.display_name} · Arizona Cornhole League`;
-    const [ph, sp, rs, st] = await Promise.all([
+    const [ph, sp, rs, st, bw] = await Promise.all([
       sb.from("player_photos").select("path,caption").eq("player_id", id).order("created_at", { ascending: false }),
       sb.from("player_sponsors").select("name,url,logo_path").eq("player_id", id).order("created_at"),
       sb.from("player_results").select("event_name,event_date,finish,division,partner").eq("player_id", id).order("event_date", { ascending: false }),
       p.scoreholio_player_id
         ? sb.from("season_player_stats").select("*").eq("scoreholio_player_id", p.scoreholio_player_id)
-        : sb.from("season_player_stats").select("*").ilike("player_name", p.display_name)
+        : sb.from("season_player_stats").select("*").ilike("player_name", p.display_name),
+      sb.from("badge_awards").select("*").eq("player_id", id).order("year", { ascending: false })
     ]);
     if (S.pagePlayer !== id) return;
     const photos = ph.data || [], sponsors = sp.data || [], results = rs.data || [];
@@ -229,6 +273,7 @@
       <div class="cp-grid">
         <div class="cp-main">
           ${p.about ? section("About me", `<p class="cp-about">${esc(p.about)}</p>`) : ""}
+          ${section("AZ Player Passport", passportHtml(bw.error ? [] : (bw.data || []), stats))}
           ${photos.length ? section("Podium photos", `<div class="cp-photos">${photos.map(x => `<button type="button" class="cp-photo" data-flyer="${esc(x.path)}" data-cap="${esc(x.caption || p.display_name)}" aria-label="View photo${x.caption ? ": " + esc(x.caption) : ""}"><img src="${esc(fileUrl(x.path))}" alt="${esc(x.caption || "")}" loading="lazy"></button>`).join("")}</div>`) : ""}
           ${section("Results", results.length ? `<div class="table-wrap"><table class="results"><thead><tr><th>Date</th><th>Event</th><th>Finish</th><th>Division</th></tr></thead><tbody>${results.map((r, i) => `<tr${i >= 15 ? ' class="more-row" hidden' : ""}><td>${esc(window.AZCL.fmtDate(r.event_date))}</td><td>${esc(r.event_name)}${r.partner ? `<div class="muted" style="font-size:12px">with ${esc(r.partner)}</div>` : ""}</td><td><b>${esc(r.finish)}</b></td><td>${esc(r.division || "")}</td></tr>`).join("")}</tbody></table></div>${results.length > 15 ? `<p><button class="btn btn-ghost btn-sm" type="button" data-more-results aria-expanded="false">Show all ${results.length} results</button></p>` : ""}<p class="via">Results added by the player.</p>` : `<p class="muted">No results added yet.</p>`)}
           ${club ? (() => {
@@ -521,6 +566,8 @@
       ]);
       if (c.error || v.error || e.error) throw c.error || v.error || e.error;
       S.clubs = c.data; S.vendors = v.data; S.events = e.data; S.loaded = true; S.status = "ready";
+      sb.from("badge_awards").select("*").not("vendor_id", "is", null).order("created_at", { ascending: false })
+        .then(r => { S.vendorBadges = r.error ? [] : r.data; if (S.vendorBadges.length) renderVendors(); });
     } catch (x) { console.error(x); S.status = "error"; }
     render();
   }

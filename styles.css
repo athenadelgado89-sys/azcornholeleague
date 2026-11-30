@@ -489,3 +489,28 @@ table.results td:first-child{white-space:nowrap;font-variant-numeric:tabular-num
 .sre-count-sm{flex-wrap:nowrap}
 .sre-count-sm > div{min-width:0;flex:1 1 0;padding:4px 2px}
 .sre-soon b{white-space:normal;font-size:20px;line-height:1.05}
+
+/* ---------- AZ Player Passport badges ---------- */
+.bdg-club{width:var(--s);height:var(--s);border-radius:50%;background:#FFF4E6;border:calc(var(--s)*.07) solid #0E3D7A;box-shadow:inset 0 0 0 calc(var(--s)*.035) #F8BE36;display:inline-flex;align-items:center;justify-content:center;overflow:hidden;flex:none}
+.bdg-club img{width:70%;height:70%;object-fit:contain}
+.bdg-club span{font:800 calc(var(--s)*.3)/1 "Big Shoulders Display",sans-serif;color:#0E3D7A}
+.bdg-img{display:block;object-fit:contain;flex:none}
+.locked{filter:grayscale(1);opacity:.35}
+.bdg-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:18px 12px;margin-top:14px}
+.bdg{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;min-width:0}
+.bdg b{font-size:14px;line-height:1.25}
+.bdg small{font-size:13px;color:var(--muted);line-height:1.35}
+.bdg-tag{font-size:11px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;padding:2px 8px;border-radius:4px;color:var(--muted)}
+.bdg-tag.on{background:#F8BE36;color:#070D1F}
+.bdg-sub{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between;margin-top:22px}
+.bdg-sub h3{margin:0;font-size:20px;text-transform:uppercase}
+.bdg-sub span{font-size:14px;color:var(--muted)}
+.bdg-bar{height:10px;border-radius:5px;background:var(--sunk);overflow:hidden;margin-top:6px}.bdg-bar i{display:block;height:100%;background:#E17131}
+.bdg-rec{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:14px}
+.bdg-card{display:flex;gap:12px;align-items:center;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);min-width:0}
+.bdg-card>div{display:flex;flex-direction:column;gap:3px;min-width:0}
+.bdg-card b{font-size:15px}.bdg-card small{color:var(--muted);font-size:13px}
+.bdg-from{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700}
+.bdg-strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px}
+.bdg-strip .eyebrow{width:100%;margin:0}
+.bdg-note{font-size:14px;color:var(--muted);margin:10px 0 0}
