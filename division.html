@@ -146,9 +146,9 @@ tr.on td:first-child{box-shadow:inset 4px 0 0 var(--copper)}
 {
 const D=[
  {n:"Copper 1",lo:800,hi:1000,c:"#7a2f0c",win:100,cheer:"You're throwing at the top of the state. Copper 1 brackets carry the biggest points on the board, so every event is a shot at Player of the Year and a Copper Club spot."},
- {n:"Copper 2",lo:650,hi:799,c:"#a3461b",win:80,cheer:"Solid, competitive cornhole. Copper 2 fields are deep and every finish group counts, so this is where a strong season gets built."},
- {n:"Copper 3",lo:500,hi:649,c:"#c25a24",win:60,cheer:"Your game is coming together. Copper 3 is full of players on the rise, and a few good finishes here add up fast in the standings."},
- {n:"Copper 4",lo:0,hi:499,c:"#E17131",win:40,cheer:"Welcome in! Copper 4 is where players get their reps, learn the circuit and build confidence. Every Copper Series event still earns you points."}];
+ {n:"Copper 2",lo:700,hi:799,c:"#a3461b",win:80,cheer:"Solid, competitive cornhole. Copper 2 fields are deep and every finish group counts, so this is where a strong season gets built."},
+ {n:"Copper 3",lo:600,hi:699,c:"#c25a24",win:60,cheer:"Your game is coming together. Copper 3 is full of players on the rise, and a few good finishes here add up fast in the standings."},
+ {n:"Copper 4",lo:0,hi:599,c:"#E17131",win:40,cheer:"Welcome in! Copper 4 is where players get their reps, learn the circuit and build confidence. Every Copper Series event still earns you points."}];
 const $=id=>document.getElementById(id);
 const f1=x=>x.toFixed(2),sg=x=>(x>0?"+":x<0?"−":"")+Math.abs(Math.round(x*10)/10);
 let r="";for(let i=0;i<9;i++){const a=(-160+i*17)*Math.PI/180,b=a+7*Math.PI/180,cx=470,cy=330,R=620;
@@ -156,7 +156,7 @@ r+=`<path d="M${cx} ${cy}L${cx+R*Math.cos(a)} ${cy+R*Math.sin(a)}L${cx+R*Math.co
 $("r").innerHTML=r;
 const order=[3,2,1,0];
 $("bar").innerHTML=order.map(i=>{const d=D[i],w=(Math.min(d.hi,999)+1-d.lo)/10;return `<div class="seg" data-i="${i}" style="width:${w}%;background:${d.c}">${d.n}</div>`}).join("")+`<div class="mk" id="mk"></div>`;
-$("ticks").innerHTML=[0,500,650,800,1000].map(v=>`<span class="${v===650?"mid":""}" style="left:${v/10}%">${v.toLocaleString()}</span>`).join("");
+$("ticks").innerHTML=[0,600,700,800,1000].map(v=>`<span class="${v===700?"mid":""}" style="left:${v/10}%">${v.toLocaleString()}</span>`).join("");
 const S={ppr:7.25,spr:70,rds:90,pro:false,ret:false};
 try{Object.assign(S,JSON.parse(localStorage.getItem("azcl-place")||"{}"))}catch(e){}
 
@@ -168,10 +168,12 @@ function render(){
   if(S.pro){idx=0;flags.push(["w","Pro: placed in Copper 1"]);}
   else if(light){idx=3;flags.push(["w","Fewer than 20 rounds: starts in Copper 4"]);}
   else if(life){flags.push(["w","Returning player: placed from lifetime stats"]);}
-  const lines=[800,650,500],near=lines.find(l=>Math.abs(score-l)<=20);
+  const lines=[800,700,600],near=lines.find(l=>Math.abs(score-l)<=20);
   const closeUp=!S.pro&&!light&&!life&&idx>0&&score>=D[idx-1].lo-20; /* within 20 below the next line */
   const closeDown=!S.pro&&!light&&!life&&idx<3&&score-D[idx].lo<=20; /* just over a line */
   if(near!==undefined&&!S.pro)flags.push(["w","Close call: director review"]);
+  const byPpr=D.findIndex(d=>Math.min(1000,Math.round(base))>=d.lo);
+  if(!S.pro&&!light&&byPpr!==byScore)flags.push(["w","PPR and SPR point to different divisions: director review"]);
   if(review&&!light&&!S.pro)flags.push(["","Under 60 rounds: director review"]);
   if(!flags.length)flags.push(["","Clear placement"]);
   $("pprL").textContent=life?"Lifetime PPR":"PPR (points per round)";$("sprL").textContent=life?"Lifetime SPR":"SPR (Scoreholio Player Rating)";
@@ -202,7 +204,7 @@ function render(){
   R.push(["","Mix in Doubles","Doubles teams play in the higher-placed partner's division. Partnering with a stronger player is a great way to play up and learn."]);
   R.push(["","Stay consistent in Scoreholio","Use the same Scoreholio account for every point event so all your rounds count toward your stats."]);
   $("recs").innerHTML=R.slice(0,4).map(([c,t,b])=>`<li class="${c}"><b>${t}</b>${b}</li>`).join("");
-  $("dt").innerHTML=D.map((d,i)=>`<tr class="${i===idx?"on":""}"><td>${d.n}</td><td class="n">${i===0?"800 and up":i===3?"Under 500":d.lo+"–"+d.hi}</td><td class="n">${d.win} pts</td></tr>`).join("");
+  $("dt").innerHTML=D.map((d,i)=>`<tr class="${i===idx?"on":""}"><td>${d.n}</td><td class="n">${i===0?"800 and up":i===3?"Under 600":d.lo+"–"+d.hi}</td><td class="n">${d.win} pts</td></tr>`).join("");
   try{localStorage.setItem("azcl-place",JSON.stringify(S))}catch(e){}
 }
 $("ppr").value=S.ppr;$("spr").value=S.spr;$("rds").value=S.rds;$("pro").checked=S.pro;$("ret").checked=S.ret;
