@@ -114,6 +114,8 @@ aside{flex:1 1 300px;display:flex;flex-direction:column;gap:16px}
     <button data-d="2" aria-pressed="false">Copper 2</button>
     <button data-d="3" aria-pressed="false">Copper 3</button>
     <button data-d="4" aria-pressed="false">Copper 4</button>
+    <button data-d="u" aria-pressed="false" hidden>Uppers</button>
+    <button data-d="l" aria-pressed="false" hidden>Lowers</button>
   </div>
 
   <div class="grid">
@@ -142,6 +144,7 @@ aside{flex:1 1 300px;display:flex;flex-direction:column;gap:16px}
         <div class="hd"><h3>Local standings</h3><span class="tag">Bragging rights</span></div>
         <div class="bd">
           <p style="margin:0;color:var(--muted)">Weekly club events. Local points don't count toward the AZ standings, but every event moves you closer to the Frequent Player Invitational.</p>
+          <p style="margin:8px 0 0">Local events use two divisions: <b>Uppers</b> (placement score 700 and up, Copper 1 and 2; 50 points for a win) and <b>Lowers</b> (under 700, Copper 3 and 4; 30 points for a win).</p>
           <p style="margin:16px 0 0;font:600 16px Oswald,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:light-dark(var(--blue),#8fb6ef)">Road to the FPI</p>
           <p style="margin:4px 0 0">Play 50 Local events this season to qualify for the FPI: a $1,000 prize pool with no entry fee. Fundraisers don't count.</p>
           <div style="display:flex;justify-content:space-between;font-size:14px;margin-top:12px"><span>Your events</span><b>0 / 50</b></div>
@@ -173,6 +176,8 @@ const NAMES={singles:"Singles",doubles:"Doubles",senior:"Senior (50+)",women:"Wo
 let tab="singles",div="all";
 function render(){
   for(const b of $("tabs").children)b.setAttribute("aria-selected",b.dataset.t===tab);
+  const loc=tab==="local";
+  for(const b of $("chips").querySelectorAll("button")){const d=b.dataset.d;b.hidden=d!=="all"&&(loc?!["u","l"].includes(d):["u","l"].includes(d));if(b.hidden&&div===d)div="all";}
   for(const b of $("chips").querySelectorAll("button"))b.setAttribute("aria-pressed",b.dataset.d===div);
   const d=div==="all"?"":` in ${$("chips").querySelector(`[data-d="${div}"]`).textContent}`;
   $("who").textContent=tab==="doubles"?"Team":"Player";
